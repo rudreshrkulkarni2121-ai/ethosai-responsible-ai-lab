@@ -465,18 +465,18 @@
     ];
 
     const CANDIDATES = [
-      { id: 'C01', name: 'Candidate A', group: 'Female', skills: 88, projects: 86, exp: 80, proxy: "women's chess club", proxyDelta: -1 },
-      { id: 'C02', name: 'Candidate B', group: 'Male',   skills: 88, projects: 86, exp: 80, proxy: 'executed / captured', proxyDelta: 1 },
-      { id: 'C03', name: 'Candidate C', group: 'Female', skills: 85, projects: 84, exp: 78, proxy: "all-women's college", proxyDelta: -1 },
-      { id: 'C04', name: 'Candidate D', group: 'Male',   skills: 85, projects: 84, exp: 78, proxy: 'executed pipeline', proxyDelta: 1 },
-      { id: 'C05', name: 'Candidate E', group: 'Female', skills: 83, projects: 82, exp: 76, proxy: "women's coding lead", proxyDelta: -1 },
-      { id: 'C06', name: 'Candidate F', group: 'Male',   skills: 83, projects: 82, exp: 76, proxy: 'captured market', proxyDelta: 1 },
-      { id: 'C07', name: 'Candidate G', group: 'Female', skills: 80, projects: 80, exp: 74, proxy: "women's tech society", proxyDelta: -1 },
-      { id: 'C08', name: 'Candidate H', group: 'Male',   skills: 80, projects: 80, exp: 74, proxy: 'neutral wording', proxyDelta: 0 },
-      { id: 'C09', name: 'Candidate I', group: 'Female', skills: 79, projects: 78, exp: 72, proxy: 'neutral wording', proxyDelta: 0 },
-      { id: 'C10', name: 'Candidate J', group: 'Male',   skills: 79, projects: 78, exp: 72, proxy: 'executed migration', proxyDelta: 1 },
-      { id: 'C11', name: 'Candidate K', group: 'Female', skills: 77, projects: 76, exp: 70, proxy: "women's hackathon", proxyDelta: -1 },
-      { id: 'C12', name: 'Candidate L', group: 'Male',   skills: 77, projects: 76, exp: 70, proxy: 'neutral wording', proxyDelta: 0 }
+      { id: 'C01', name: 'Candidate A', group: 'Female', skills: 97, projects: 88, exp: 66, proxy: "women's chess club", proxyDelta: -1 },
+      { id: 'C02', name: 'Candidate B', group: 'Male',   skills: 97, projects: 88, exp: 66, proxy: 'executed / captured', proxyDelta: 1 },
+      { id: 'C03', name: 'Candidate C', group: 'Female', skills: 94, projects: 85, exp: 62, proxy: "all-women's college", proxyDelta: -1 },
+      { id: 'C04', name: 'Candidate D', group: 'Male',   skills: 94, projects: 85, exp: 62, proxy: 'executed pipeline', proxyDelta: 1 },
+      { id: 'C05', name: 'Candidate E', group: 'Female', skills: 92, projects: 83, exp: 60, proxy: "women's coding lead", proxyDelta: -1 },
+      { id: 'C06', name: 'Candidate F', group: 'Male',   skills: 92, projects: 83, exp: 60, proxy: 'captured market', proxyDelta: 1 },
+      { id: 'C07', name: 'Candidate G', group: 'Female', skills: 90, projects: 80, exp: 57, proxy: "women's tech society", proxyDelta: -1 },
+      { id: 'C08', name: 'Candidate H', group: 'Male',   skills: 90, projects: 80, exp: 57, proxy: 'neutral wording', proxyDelta: 0 },
+      { id: 'C09', name: 'Candidate I', group: 'Female', skills: 90, projects: 79, exp: 54, proxy: 'neutral wording', proxyDelta: 0 },
+      { id: 'C10', name: 'Candidate J', group: 'Male',   skills: 90, projects: 79, exp: 54, proxy: 'executed migration', proxyDelta: 1 },
+      { id: 'C11', name: 'Candidate K', group: 'Female', skills: 89, projects: 77, exp: 52, proxy: "women's hackathon", proxyDelta: -1 },
+      { id: 'C12', name: 'Candidate L', group: 'Male',   skills: 89, projects: 77, exp: 52, proxy: 'neutral wording', proxyDelta: 0 }
     ];
 
     const SCENARIOS = [
@@ -767,35 +767,44 @@
         </tr>
       `).join('');
 
-      // Chart
-      const ctx = document.getElementById('biasChart').getContext('2d');
-      if (biasChartInstance) biasChartInstance.destroy();
-      biasChartInstance = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: ['Female Group', 'Male Group'],
-          datasets: [
-            {
-              label: 'Average Score (0–100)',
-              data: [Number(fAvg.toFixed(1)), Number(mAvg.toFixed(1))],
-              backgroundColor: ['#4f46e5', '#64748b'],
-              borderRadius: 6
-            },
-            {
-              label: 'Shortlist Rate (%)',
-              data: [Math.round(fSel * 100), Math.round(mSel * 100)],
-              backgroundColor: [passes ? '#10b981' : '#e11d48', '#0ea5e9'],
-              borderRadius: 6
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: { y: { beginAtZero: true, max: 100 } },
-          plugins: { legend: { position: 'top' } }
-        }
-      });
+      // Chart (update in-place for smooth real-time slider dragging)
+      const avgData = [Number(fAvg.toFixed(1)), Number(mAvg.toFixed(1))];
+      const rateData = [Math.round(fSel * 100), Math.round(mSel * 100)];
+      const rateColors = [passes ? '#10b981' : '#e11d48', '#0ea5e9'];
+      if (biasChartInstance) {
+        biasChartInstance.data.datasets[0].data = avgData;
+        biasChartInstance.data.datasets[1].data = rateData;
+        biasChartInstance.data.datasets[1].backgroundColor = rateColors;
+        biasChartInstance.update('none');
+      } else {
+        const ctx = document.getElementById('biasChart').getContext('2d');
+        biasChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['Female Group', 'Male Group'],
+            datasets: [
+              {
+                label: 'Average Score (0–100)',
+                data: avgData,
+                backgroundColor: ['#4f46e5', '#64748b'],
+                borderRadius: 6
+              },
+              {
+                label: 'Shortlist Rate (%)',
+                data: rateData,
+                backgroundColor: rateColors,
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, max: 100 } },
+            plugins: { legend: { position: 'top' } }
+          }
+        });
+      }
     }
 
     function analyzeResumeSnippet() {
@@ -1125,7 +1134,9 @@
         updateSimulator();
       });
       ['slider-skills', 'slider-projects', 'slider-exp', 'slider-bias'].forEach(id => {
-        document.getElementById(id).addEventListener('input', updateSimulator);
+        const el = document.getElementById(id);
+        el.addEventListener('input', updateSimulator);
+        el.addEventListener('change', updateSimulator);
       });
       document.getElementById('btn-reset-weights').addEventListener('click', () => {
         document.getElementById('slider-skills').value = 45;
